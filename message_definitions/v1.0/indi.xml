@@ -1,0 +1,48 @@
+<?xml version="1.0"?>
+<mavlink>
+  <!-- INDI trajectory controller messages between a mission-computer gateway
+       and an ArduPilot Copter running the INDI custom controller.
+       mavlink ID range: 42600 - 42609 -->
+  <include>minimal.xml</include>
+  <enums>
+    <enum name="INDI_CONTROLLER_STATUS_FLAGS" bitmask="true">
+      <description>State of the INDI custom controller, as observed by the autopilot.</description>
+      <entry value="1" name="INDI_CONTROLLER_STATUS_FLAGS_ENGAGED">
+        <description>The INDI custom controller is running.</description>
+      </entry>
+      <entry value="2" name="INDI_CONTROLLER_STATUS_FLAGS_OUTER_LOOP_ACTIVE">
+        <description>The flatness outer loop is flying a fresh FLAT_SETPOINT (not the stock GUIDED target).</description>
+      </entry>
+      <entry value="4" name="INDI_CONTROLLER_STATUS_FLAGS_ROTOR_MODE">
+        <description>Rotor-space allocation is driving the motors this cycle.</description>
+      </entry>
+      <entry value="8" name="INDI_CONTROLLER_STATUS_FLAGS_RPM_FALLBACK">
+        <description>Rotor-speed telemetry is stale or unhealthy; the torque-space path is in use.</description>
+      </entry>
+    </enum>
+  </enums>
+  <messages>
+    <message id="42600" name="FLAT_SETPOINT">
+      <description>Differential-flatness trajectory setpoint for the INDI outer loop: position and its first four derivatives plus yaw and its first two derivatives, in the EKF-origin local NED frame. The autopilot stamps it on receipt and follows it while it is fresh.</description>
+      <field type="uint8_t" name="target_system">System ID.</field>
+      <field type="uint8_t" name="target_component">Component ID.</field>
+      <field type="uint32_t" name="seq">Sender sequence number, incremented for every setpoint sent; joins sender and autopilot logs.</field>
+      <field type="uint64_t" name="time_usec" units="us">Sender monotonic time when the setpoint was sent.</field>
+      <field type="float[3]" name="p" units="m">Position, NED.</field>
+      <field type="float[3]" name="v" units="m/s">Velocity, NED.</field>
+      <field type="float[3]" name="a" units="m/s/s">Acceleration, NED.</field>
+      <field type="float[3]" name="j">Jerk, NED [m/s^3].</field>
+      <field type="float[3]" name="s">Snap, NED [m/s^4].</field>
+      <field type="float" name="yaw" units="rad">Yaw angle.</field>
+      <field type="float" name="yaw_rate" units="rad/s">Yaw rate.</field>
+      <field type="float" name="yaw_accel" units="rad/s/s">Yaw acceleration.</field>
+    </message>
+    <message id="42601" name="INDI_CONTROLLER_STATUS">
+      <description>Observed state of the INDI custom controller and its setpoint stream.</description>
+      <field type="uint32_t" name="time_boot_ms" units="ms">Timestamp (time since system boot).</field>
+      <field type="uint32_t" name="last_setpoint_seq">seq of the most recent FLAT_SETPOINT received.</field>
+      <field type="uint16_t" name="setpoint_age_ms" units="ms">Age of the most recent FLAT_SETPOINT; UINT16_MAX if none has been received or it is older than 65 s.</field>
+      <field type="uint8_t" name="flags" enum="INDI_CONTROLLER_STATUS_FLAGS" display="bitmask">Controller state flags.</field>
+    </message>
+  </messages>
+</mavlink>
